@@ -1,0 +1,116 @@
+.availability {
+  --availability-ink: #172d46;
+  --availability-blue: #244d73;
+  --availability-muted: #43596d;
+  --availability-line: #ccd7d9;
+  color: var(--availability-ink);
+}
+
+.availability h1 {
+  margin: 0;
+  font: 700 clamp(2rem, 5vw, 3.5rem)/1.08 'Trebuchet MS', system-ui, sans-serif;
+  letter-spacing: -.04em;
+}
+
+.availability p { color: var(--availability-muted); line-height: 1.55; }
+
+.availability-form {
+  display: grid;
+  gap: 1rem;
+  align-items: end;
+  margin-block: 1.75rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--availability-line);
+  border-radius: .55rem;
+  background: white;
+}
+
+.availability-form label { display: block; margin-bottom: .4rem; font-weight: 700; }
+
+.availability-form input,
+.availability-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .5rem .7rem;
+  border: 1px solid #8295a4;
+  border-radius: .35rem;
+  background: white;
+  color: var(--availability-ink);
+  font: inherit;
+}
+
+.availability-form button,
+.availability-reserve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: .45rem 1rem;
+  border: 1px solid var(--availability-blue);
+  border-radius: .35rem;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.availability-form button { background: var(--availability-blue); color: white; cursor: pointer; }
+.availability-form button:hover { background: var(--availability-ink); }
+.availability-reserve { justify-self: start; align-self: end; color: var(--availability-blue); }
+.availability-reserve:hover { background: #edf3f2; }
+.availability :focus-visible { outline: .15rem solid var(--availability-blue); outline-offset: .2rem; }
+
+.availability-note {
+  padding: 1rem;
+  border-inline-start: .25rem solid #8295a4;
+  background: #edf3f2;
+}
+
+.availability .availability-error { border-inline-start-color: #ad3d32; background: #fbebe8; color: #772a23; }
+
+.availability-results h2 { margin: 0; }
+.availability-summary { margin: .4rem 0 1rem; }
+.availability-live-status:empty { margin: 0; }
+
+.availability-rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.availability-room {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: .4rem;
+  padding: 1.1rem;
+  border: 1px solid var(--availability-line);
+  border-radius: .5rem;
+  background: white;
+}
+
+.availability-room h3,
+.availability-room p { margin: 0; }
+
+@media (min-width: 43rem) {
+  .availability-form { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+}
+
+.campus-room-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: .5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.campus-room-list li {
+  padding: .55rem .75rem;
+  border: 1px solid var(--availability-line);
+  border-radius: .35rem;
+  background: white;
+}

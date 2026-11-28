@@ -1,4 +1,40 @@
-<%- include('../partials/header') %>
-<h1><%= title %></h1>
-<p class="soon">Coming soon</p>
-<%- include('../partials/footer') %>
+<%- include('../partials/header', { homePage: true }) %>
+
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-intro">
+    <h1 id="home-title">Trouvez une salle pour votre prochaine séance</h1>
+    <p>Étudiants et enseignants, trouvez un créneau pour réviser, préparer un cours ou enseigner dans votre établissement.</p>
+    <div class="home-actions">
+      <a class="home-button" href="/availability">Vérifier les disponibilités</a>
+      <a class="home-text-link" href="/rooms">Voir toutes les salles</a>
+    </div>
+  </div>
+
+  <img
+    class="home-photo"
+    src="/images/classroom.jpg"
+    alt="Des ?tudiants travaillent sur leurs ordinateurs dans une salle de cours."
+    width="2048"
+    height="1536"
+  >
+</section>
+
+<section class="home-steps" aria-labelledby="home-steps-title">
+  <h2 id="home-steps-title">Comment réserver une salle ?</h2>
+  <ol>
+    <li>
+      <h3>Choisir un créneau</h3>
+      <p>Sélectionnez la date et l’heure de votre séance.</p>
+    </li>
+    <li>
+      <h3>Trouver une salle</h3>
+      <p>Consultez les salles libres pour ce créneau et vérifiez leur capacité et leurs équipements.</p>
+    </li>
+    <li>
+      <h3>Confirmer la réservation</h3>
+      <p>Indiquez le motif de votre séance, puis retrouvez la confirmation dans <a href="/my-reservations">Mes réservations</a>.</p>
+    </li>
+  </ol>
+</section>
+
+<%- include('../partials/footer', { homePage: true }) %>

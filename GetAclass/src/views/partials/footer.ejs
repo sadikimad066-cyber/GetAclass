@@ -1,4 +1,10 @@
   </main>
+  <% if (typeof homePage !== "undefined" && homePage) { %>
+    <footer class="home-footer">
+      <strong>GetAclass</strong>
+      <a href="/rooms">Voir toutes les salles</a>
+    </footer>
+  <% } %>
   <script src="/js/realtime.js"></script>
 </body>
 </html>

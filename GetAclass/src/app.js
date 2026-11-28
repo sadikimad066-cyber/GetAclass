@@ -3,6 +3,9 @@ const path = require('path');
 const express = require('express');
 const session = require('express-session');
 const routes = require('./routes');
+const reservations = require('./services/reservationService');
+const BroadcastObserver = require('./services/observers/BroadcastObserver');
+const connections = require('./realtime/WebSocketManager');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -28,4 +31,7 @@ app.use((req, res, next) => {
 
 app.use('/', routes);
 
-app.listen(PORT, () => console.log(`GetAclass running on http://localhost:${PORT}`));
+const server = app.listen(PORT, () => console.log(`GetAclass running on http://localhost:${server.address().port}`));
+connections.attach(server);
+const unsubscribe = reservations.events.subscribe(new BroadcastObserver(connections));
+server.once('close', unsubscribe);

@@ -1,4 +1,33 @@
-<%- include('../partials/header') %>
-<h1><%= title %></h1>
-<p class="soon">Coming soon</p>
+<%- include('../partials/header', { pageStyles: '/css/availability.css' }) %>
+
+<div class="availability">
+  <h1><%= title %></h1>
+  <p>Retrouvez les salles par bâtiment et par étage.</p>
+
+  <section aria-labelledby="building-b">
+    <h2 id="building-b">Bâtiment B</h2>
+    <% for (const group of floors) { %>
+      <h3>Étage <%= group.floor %></h3>
+      <ul class="campus-room-list" role="list">
+        <% for (const room of group.rooms) { %>
+          <li><%= room.name %></li>
+        <% } %>
+      </ul>
+    <% } %>
+    <h3>Rez-de-chaussée</h3>
+    <p>Quatre salles de travaux pratiques (TP) réservées aux TP. Elles sont exclues de la réservation générale.</p>
+    <ul class="campus-room-list" role="list">
+      <% for (const lab of labs) { %>
+        <li><%= lab %></li>
+      <% } %>
+    </ul>
+    <p><a href="/availability?building=B">Vérifier les disponibilités du bâtiment B</a></p>
+  </section>
+
+  <section aria-labelledby="building-d">
+    <h2 id="building-d">Bâtiment D</h2>
+    <p>Ce bâtiment accueille principalement les bureaux des enseignants. Les salles restent à recenser.</p>
+  </section>
+</div>
+
 <%- include('../partials/footer') %>

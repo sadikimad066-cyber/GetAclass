@@ -5,8 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %> | GetAclass</title>
   <link rel="stylesheet" href="/css/style.css">
+  <% if (typeof pageStyles !== "undefined") { %>
+    <link rel="stylesheet" href="<%= pageStyles %>">
+  <% } %>
+  <% if (typeof homePage !== "undefined" && homePage) { %>
+    <link rel="stylesheet" href="/css/home.css">
+  <% } %>
 </head>
-<body>
+<body<% if (typeof homePage !== "undefined" && homePage) { %> class="home-page"<% } %>>
   <nav>
     <a class="brand" href="/">GetAclass</a>
     <a href="/rooms">Salles</a>

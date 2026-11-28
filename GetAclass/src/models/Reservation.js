@@ -1,4 +1,8 @@
-// Model: Reservation - coming soon
-class Reservation {}
+const records = new Map();
 
-module.exports = Reservation;
+module.exports = class Reservation {
+  static find(id) { return records.get(id); }
+  static save(record) { records.set(record.id, record); }
+  static remove(id) { records.delete(id); }
+  static all() { return [...records.values()]; }
+};

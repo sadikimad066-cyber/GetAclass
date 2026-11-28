@@ -1,4 +1,33 @@
-<%- include('../partials/header') %>
-<h1><%= title %></h1>
-<p class="soon">Coming soon</p>
+<%- include('../partials/header', { pageStyles: '/css/availability.css' }) %>
+
+<div class="availability">
+  <h1><%= title %></h1>
+
+  <% if (role === 'etudiant') { %>
+    <p class="availability-note">Créneaux étudiants de <strong>17 h à 2 h le lendemain</strong>.</p>
+  <% } %>
+  <p>Motifs autorisés : <%= purposes.join(', ') %>.</p>
+
+  <% if (selection) { %>
+    <dl>
+      <dt>Salle</dt>
+      <dd><%= selection.room %> · Bâtiment <%= selection.building %> · Étage <%= selection.floor %></dd>
+      <dt>Date</dt>
+      <dd><%= selection.date %></dd>
+      <dt>Créneau</dt>
+      <dd><%= selection.slot %></dd>
+    </dl>
+  <% } %>
+
+  <% if (error) { %>
+    <p class="availability-note availability-error" role="alert"><%= error %></p>
+  <% } else if (selection) { %>
+    <p>La confirmation des réservations n’est pas encore disponible.</p>
+  <% } else { %>
+    <p>Choisissez une salle et un créneau parmi les disponibilités.</p>
+  <% } %>
+
+  <p><a href="/availability">Vérifier les disponibilités</a></p>
+</div>
+
 <%- include('../partials/footer') %>
