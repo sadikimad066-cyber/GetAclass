@@ -32,7 +32,7 @@
           list.replaceChildren(...nextList.childNodes);
           if (focusedLink) {
             const stillAvailable = [...list.querySelectorAll('a')].find(link => link.href === focusedLink.href);
-            (stillAvailable || document.querySelector('#availability-slot')).focus();
+            (stillAvailable || document.querySelector('#availability-slot') || panel.querySelector('h2'))?.focus();
           }
         }
         status.textContent = '';

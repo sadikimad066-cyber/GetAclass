@@ -114,3 +114,33 @@
   border-radius: .35rem;
   background: white;
 }
+
+/* Reservation form and "Mes réservations" */
+.availability .availability-success { border-inline-start-color: #2f7a4f; background: #e9f5ee; color: #1f5537; }
+
+.reserve-choice fieldset { margin: 0; padding: 0; border: 0; }
+.reserve-choice legend { margin-bottom: .6rem; font-weight: 700; }
+
+.reserve-room {
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto;
+  align-items: center;
+  gap: .75rem;
+  height: 100%;
+  box-sizing: border-box;
+  color: var(--availability-muted);
+  cursor: pointer;
+}
+
+.reserve-room input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--availability-blue); }
+.reserve-room strong { color: var(--availability-ink); }
+.reserve-room:hover { border-color: #8295a4; }
+.reserve-room:has(input:checked) { border-color: var(--availability-blue); background: #edf3f2; box-shadow: inset 0 0 0 1px var(--availability-blue); }
+.reserve-room:has(input:focus-visible) { outline: .15rem solid var(--availability-blue); outline-offset: .2rem; }
+
+@media (min-width: 43rem) {
+  .availability-form.reserve-form { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+.reservation-cancel { background: white; color: #ad3d32; border-color: #ad3d32; cursor: pointer; }
+.reservation-cancel:hover { background: #fbebe8; }

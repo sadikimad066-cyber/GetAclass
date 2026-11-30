@@ -5,4 +5,5 @@ module.exports = class Reservation {
   static save(record) { records.set(record.id, record); }
   static remove(id) { records.delete(id); }
   static all() { return [...records.values()]; }
+  static forUser(userId) { return this.all().filter(record => record.userId === userId); }
 };

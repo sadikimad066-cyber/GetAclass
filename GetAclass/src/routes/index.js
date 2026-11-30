@@ -21,6 +21,7 @@ router.get('/rooms', requireLogin, rooms.list);                 // Consultation 
 router.get('/availability', requireLogin, rooms.availability);  // Recherche de disponibilité
 
 router.get('/reserve', requireLogin, reservations.newForm);            // Réservation
+router.post('/reserve', requireLogin, reservations.create);
 router.get('/my-reservations', requireLogin, reservations.mine);       // Mes réservations
 router.post('/reservations/:id/cancel', requireLogin, reservations.cancel); // Annulation
 

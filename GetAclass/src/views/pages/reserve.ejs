@@ -2,32 +2,82 @@
 
 <div class="availability">
   <h1><%= title %></h1>
-
+  <p>Choisissez un créneau d’une heure, une salle libre et le motif de votre séance.</p>
   <% if (role === 'etudiant') { %>
-    <p class="availability-note">Créneaux étudiants de <strong>17 h à 2 h le lendemain</strong>.</p>
+    <p class="availability-note" id="reserve-rule">Les étudiants peuvent réserver de <strong>17 h à 2 h le lendemain</strong>. Pour un créneau après minuit, sélectionnez la date de début du créneau.</p>
   <% } %>
-  <p>Motifs autorisés : <%= purposes.join(', ') %>.</p>
 
-  <% if (selection) { %>
-    <dl>
-      <dt>Salle</dt>
-      <dd><%= selection.room %> · Bâtiment <%= selection.building %> · Étage <%= selection.floor %></dd>
-      <dt>Date</dt>
-      <dd><%= selection.date %></dd>
-      <dt>Créneau</dt>
-      <dd><%= selection.slot %></dd>
-    </dl>
-  <% } %>
+  <!-- Step 1: choose the slot -->
+  <form class="availability-form" method="get" action="/reserve">
+    <div>
+      <label for="reserve-building">Bâtiment</label>
+      <select id="reserve-building" name="building">
+        <% for (const option of buildings) { %>
+          <option value="<%= option %>" <%= option === fields.building ? 'selected' : '' %>>Bâtiment <%= option %></option>
+        <% } %>
+      </select>
+    </div>
+    <div>
+      <label for="reserve-date">Date</label>
+      <input id="reserve-date" name="date" type="date" min="<%= today %>" value="<%= fields.date || today %>" required>
+    </div>
+    <div>
+      <label for="reserve-slot">Heure de début</label>
+      <input id="reserve-slot" name="slot" type="time" value="<%= fields.slot || (role === 'etudiant' ? '17:00' : '') %>" <% if (role === 'etudiant') { %>aria-describedby="reserve-rule"<% } %> required>
+    </div>
+    <button type="submit">Voir les salles libres</button>
+  </form>
 
   <% if (error) { %>
     <p class="availability-note availability-error" role="alert"><%= error %></p>
-  <% } else if (selection) { %>
-    <p>La confirmation des réservations n’est pas encore disponible.</p>
-  <% } else { %>
-    <p>Choisissez une salle et un créneau parmi les disponibilités.</p>
   <% } %>
 
-  <p><a href="/availability">Vérifier les disponibilités</a></p>
+  <% if (searched) { %>
+    <section class="availability-results" aria-labelledby="reserve-rooms-title">
+      <h2 id="reserve-rooms-title">Salles libres</h2>
+      <p class="availability-summary">Bâtiment <%= fields.building %> · <%= dateLabel %> · <%= slotLabel %> · <%= rooms.length %> <%= rooms.length === 1 ? 'salle' : 'salles' %></p>
+
+      <% if (!rooms.length) { %>
+        <p class="availability-note">Aucune salle confirmée libre pour ce créneau. Essayez un autre horaire ou un autre bâtiment.</p>
+      <% } else { %>
+        <!-- Steps 2 and 3: choose a room and a reason, then confirm -->
+        <form method="post" action="/reserve" class="reserve-choice">
+          <input type="hidden" name="date" value="<%= fields.date %>">
+          <input type="hidden" name="slot" value="<%= fields.slot %>">
+          <input type="hidden" name="building" value="<%= fields.building %>">
+
+          <fieldset>
+            <legend>Salle</legend>
+            <ul class="availability-rooms" role="list">
+              <% for (const room of rooms) { %>
+                <li>
+                  <label class="availability-room reserve-room">
+                    <input type="radio" name="room" value="<%= room.id %>" <%= room.id === fields.room ? 'checked' : '' %> required>
+                    <span><strong><%= room.name %></strong><br>Bâtiment <%= room.building %> · Étage <%= room.floor %></span>
+                  </label>
+                </li>
+              <% } %>
+            </ul>
+          </fieldset>
+
+          <div class="availability-form reserve-form">
+            <div>
+              <label for="reserve-purpose">Motif de la séance</label>
+              <select id="reserve-purpose" name="purpose" required>
+                <option value="" <%= fields.purpose ? '' : 'selected' %> disabled>Choisissez un motif</option>
+                <% for (const option of purposes) { %>
+                  <option value="<%= option.value %>" <%= option.value === fields.purpose ? 'selected' : '' %>><%= option.label %></option>
+                <% } %>
+              </select>
+            </div>
+            <button type="submit">Confirmer la réservation</button>
+          </div>
+        </form>
+      <% } %>
+    </section>
+  <% } %>
+
+  <p><a href="/my-reservations">Mes réservations</a></p>
 </div>
 
 <%- include('../partials/footer') %>

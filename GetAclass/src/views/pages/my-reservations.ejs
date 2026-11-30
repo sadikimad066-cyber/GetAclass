@@ -1,4 +1,42 @@
-<%- include('../partials/header') %>
-<h1><%= title %></h1>
-<p class="soon">Coming soon</p>
+<%- include('../partials/header', { pageStyles: '/css/availability.css' }) %>
+
+<div class="availability">
+  <h1><%= title %></h1>
+  <p>Retrouvez vos réservations à venir et annulez celles dont vous n’avez plus besoin.</p>
+
+  <% if (message) { %>
+    <p class="availability-note <%= message.type === 'error' ? 'availability-error' : 'availability-success' %>" role="<%= message.type === 'error' ? 'alert' : 'status' %>"><%= message.message %></p>
+  <% } %>
+
+  <section class="availability-results" aria-labelledby="my-reservations-title" data-availability-live>
+    <h2 id="my-reservations-title">Réservations à venir</h2>
+    <p class="availability-summary" aria-live="polite" data-availability-summary><%= reservations.length %> <%= reservations.length === 1 ? 'réservation' : 'réservations' %></p>
+    <p class="availability-live-status" role="status" data-availability-status></p>
+    <div data-availability-list>
+      <% if (!reservations.length) { %>
+        <p class="availability-note">Vous n’avez aucune réservation à venir. <a href="/availability">Trouver une salle libre</a>.</p>
+      <% } else { %>
+        <ul class="availability-rooms" role="list">
+          <% for (const reservation of reservations) { %>
+            <li class="availability-room">
+              <h3><%= reservation.room %></h3>
+              <p>
+                Bâtiment <%= reservation.building %> · Étage <%= reservation.floor %><br>
+                <%= reservation.date %> · <%= reservation.slot %><br>
+                Motif : <%= reservation.purpose %>
+                <% if (reservation.inProgress) { %><br><strong>En cours</strong><% } %>
+              </p>
+              <form method="post" action="/reservations/<%= reservation.id %>/cancel">
+                <button class="availability-reserve reservation-cancel" type="submit" aria-label="Annuler la réservation de la <%= reservation.room %>, <%= reservation.date %>, <%= reservation.slot %>">Annuler</button>
+              </form>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
+    </div>
+  </section>
+
+  <p><a href="/availability">Réserver une autre salle</a></p>
+</div>
+
 <%- include('../partials/footer') %>
