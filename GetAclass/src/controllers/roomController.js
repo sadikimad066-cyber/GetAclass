@@ -16,6 +16,7 @@ module.exports = {
     const buildings = Room.buildings;
     const data = {
       title: 'Disponibilités', date, slot, role, building: 'B', buildings, today: reservations.today(),
+      slotGroups: reservations.slotGroupsFor(role),
       dateLabel: '', slotLabel: '', rooms: [], hasCataloguedRooms: false, searched: false, error: '',
     };
     res.set('Cache-Control', 'no-store');

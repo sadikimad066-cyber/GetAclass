@@ -1,7 +1,7 @@
 class ReservationPolicy {
   constructor(purposes) { this.purposes = purposes; }
 
-  timeError() { return null; }
+  allowsSlot() { return true; }
 
   allowsPurpose(purpose) { return Object.hasOwn(this.purposes, purpose); }
 }

@@ -1,0 +1,13 @@
+<div>
+  <label for="<%= id %>">Créneau horaire</label>
+  <select id="<%= id %>" name="slot" aria-describedby="<%= hintId %>" required>
+    <option value="">Choisir un créneau</option>
+    <% for (const group of slotGroups) { %>
+      <optgroup label="<%= group.label %>">
+        <% for (const option of group.slots) { %>
+          <option value="<%= option.id %>" <%= option.id === selectedSlot ? 'selected' : '' %>><%= option.label %></option>
+        <% } %>
+      </optgroup>
+    <% } %>
+  </select>
+</div>

@@ -33,11 +33,13 @@ Open http://localhost:3000/login
 
 ## Emploi du temps des salles
 
-Le catalogue contient le b?timent B avec les salles 101 ? 127, 201 ? 227 et les quatre salles CC d?di?es aux travaux pratiques.
-Le b?timent D attend le recensement de ses salles. Le r?glement ?tudiant autorise les cr?neaux compris entre 17 h et 2 h le lendemain, en heure locale.
+Le catalogue contient les salles 101 à 127 et 201 à 227 du bâtiment B. Les quatre salles CC sont réservées aux travaux pratiques. Les salles du bâtiment D restent à recenser.
 
-Renseignez les plages officielles dans `src/models/roomSchedule.json`. Chaque entr?e contient `roomId` (par exemple `b101`),
+Les enseignants peuvent réserver la plage complète de 09:00 à 12:15 ou de 14:00 à 17:15. Ils peuvent aussi choisir un créneau d’une heure dans ces plages, avec un départ tous les quarts d’heure.
+Les créneaux de soirée durent deux heures et commencent à 17:30, 19:30, 21:30 ou 23:30. Les étudiants utilisent uniquement ces créneaux. Celui de 23:30 se termine à 01:30 le lendemain.
+
+Renseignez les plages officielles dans `src/models/roomSchedule.json`. Chaque entrée contient `roomId` (par exemple `b101`),
 `date` (AAAA-MM-JJ), `start` et `end` (HH:MM), ainsi que `type` (`available`, `class` ou `exam`).
-Si l?heure de fin pr?c?de celle de d?but, la plage se termine le lendemain.
-Une recherche d?une heure doit ?tre enti?rement couverte par une plage `available`. Un cours, un examen ou une r?servation d?j? enregistr?e bloque tout cr?neau qui le chevauche.
-Le fichier reste vide jusqu?? la r?ception de l?emploi du temps officiel. Red?marrez le serveur apr?s une mise ? jour.
+Si l’heure de fin précède celle de début, la plage se termine le lendemain.
+Tant que le fichier est vide, les salles du catalogue sont libres sur les créneaux proposés, sauf en cas de réservation existante.
+Une fois l’emploi du temps renseigné, le créneau doit être entièrement couvert par une plage `available`. Un cours, un examen ou une réservation bloque tout créneau qui le chevauche. Redémarrez le serveur après une mise à jour.

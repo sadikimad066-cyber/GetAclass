@@ -3,14 +3,17 @@ const Room = require('../models/Room');
 const Reservation = require('../models/Reservation');
 const officialTimetable = require('../models/roomSchedule.json');
 const demoSchedule = require('../models/demoSchedule');
-const timetable = process.env.DEMO_SCHEDULE === '1' ? [...officialTimetable, ...demoSchedule()] : officialTimetable;
+const openWithoutTimetable = officialTimetable.length === 0;
+const timetable = !openWithoutTimetable && process.env.DEMO_SCHEDULE === '1'
+  ? [...officialTimetable, ...demoSchedule()]
+  : officialTimetable;
+const bookingSlots = require('./bookingSlots');
 const EventPublisher = require('./observers/EventPublisher');
 const StudentPolicy = require('./strategies/StudentPolicy');
 const TeacherPolicy = require('./strategies/TeacherPolicy');
 
 const events = new EventPublisher();
 const policies = { etudiant: new StudentPolicy(), enseignant: new TeacherPolicy() };
-const duration = 60;
 const day = 24 * 60;
 const schoolDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -46,19 +49,29 @@ function midnight(date) {
 function validateSelection(date, slot, role = 'etudiant') {
   if (!Number.isFinite(midnight(date))) return 'Choisissez une date valide.';
   if (date < today()) return 'Choisissez la date du jour ou une date ultérieure.';
-  const start = minutes(slot);
-  if (!Number.isFinite(start)) return 'Choisissez une heure de début valide.';
-  if (midnight(date) + start < now()) return 'Ce créneau est déjà commencé. Choisissez un horaire à venir.';
-  return policies[role].timeError(start, duration);
+  const selected = bookingSlots.find(slot);
+  if (!selected) return 'Choisissez un créneau dans la liste.';
+  if (!policies[role].allowsSlot(selected)) return 'Les créneaux de journée sont réservés aux enseignants.';
+  if (midnight(date) + selected.start < now()) return 'Ce créneau est déjà commencé. Choisissez un horaire à venir.';
+  return null;
 }
 
 function overlaps(start, end, otherStart, otherEnd) {
   return start < otherEnd && otherStart < end;
 }
 
+function reservationInterval(record) {
+  const selected = bookingSlots.find(record.slot);
+  // Older records stored only the start time and always lasted one hour.
+  const start = midnight(record.date) + (selected?.start ?? minutes(record.slot));
+  return { start, end: start + (selected?.duration ?? 60) };
+}
+
 function availableRooms(date, slot, building = 'B') {
-  const start = midnight(date) + minutes(slot);
-  const end = start + duration;
+  const selected = bookingSlots.find(slot);
+  if (!selected) return [];
+  const start = midnight(date) + selected.start;
+  const end = start + selected.duration;
   const confirmed = new Set();
   const blocked = new Set();
 
@@ -74,11 +87,12 @@ function availableRooms(date, slot, building = 'B') {
   }
 
   for (const record of Reservation.all()) {
-    const bookedFrom = midnight(record.date) + minutes(record.slot);
-    if (overlaps(start, end, bookedFrom, bookedFrom + duration)) blocked.add(record.roomId);
+    const booked = reservationInterval(record);
+    if (overlaps(start, end, booked.start, booked.end)) blocked.add(record.roomId);
   }
 
-  return Room.all().filter(room => room.building === building && confirmed.has(room.id) && !blocked.has(room.id));
+  return Room.all().filter(room => room.building === building && !blocked.has(room.id)
+    && (openWithoutTimetable || confirmed.has(room.id)));
 }
 
 const fail = (status, error) => ({ status, error });
@@ -107,7 +121,7 @@ function create({ roomId, date, slot, user, purpose }) {
 function cancel(id, userId) {
   const record = Reservation.find(id);
   if (!record || record.userId !== userId) return fail(404, 'Réservation introuvable.');
-  if (midnight(record.date) + minutes(record.slot) + duration <= now()) return fail(409, 'Cette réservation est déjà terminée.');
+  if (reservationInterval(record).end <= now()) return fail(409, 'Cette réservation est déjà terminée.');
   Reservation.remove(id);
   events.publish({ type: 'reservation.cancelled', reservation: record });
   return { reservation: record };
@@ -117,8 +131,8 @@ function cancel(id, userId) {
 function upcomingFor(userId) {
   const current = now();
   return Reservation.forUser(userId)
-    .map(record => ({ record, start: midnight(record.date) + minutes(record.slot) }))
-    .filter(({ start }) => start + duration > current)
+    .map(record => ({ record, ...reservationInterval(record) }))
+    .filter(({ end }) => end > current)
     .sort((a, b) => a.start - b.start)
     .map(({ record, start }) => {
       const room = Room.find(record.roomId);
@@ -134,12 +148,27 @@ function upcomingFor(userId) {
 
 function labelForDate(date) { return displayDate.format(new Date(`${date}T00:00:00Z`)); }
 
+function slotDetails(date, slot) {
+  const { start, end } = reservationInterval({ date, slot });
+  const describe = minutes => {
+    const datetime = new Date(minutes * 60000).toISOString().slice(0, 16);
+    return { datetime, date: labelForDate(datetime.slice(0, 10)), time: datetime.slice(11) };
+  };
+  const begins = describe(start);
+  const finishes = describe(end);
+  return { begins, finishes, overnight: begins.date !== finishes.date };
+}
+
 function labelForSlot(slot) {
+  const selected = bookingSlots.find(slot);
+  if (selected) return selected.label;
   const start = minutes(slot);
-  const end = start + duration;
+  const end = start + 60;
   const label = value => `${Math.floor(value / 60)} h${value % 60 ? ' ' + String(value % 60).padStart(2, '0') : ''}`;
   return `${label(start)} – ${label(end % day)}${end >= day ? ' (le lendemain)' : ''}`;
 }
+
+function slotGroupsFor(role) { return bookingSlots.groupsFor(policies[role]); }
 
 // Purposes allowed by the role's policy (Strategy), as { value, label } for the form.
 function purposesFor(role) {
@@ -147,6 +176,6 @@ function purposesFor(role) {
 }
 
 module.exports = {
-  today, roleFor, validateSelection, labelForDate, labelForSlot, purposesFor,
+  today, roleFor, validateSelection, labelForDate, labelForSlot, slotDetails, purposesFor, slotGroupsFor,
   availableRooms, create, cancel, upcomingFor, events,
 };

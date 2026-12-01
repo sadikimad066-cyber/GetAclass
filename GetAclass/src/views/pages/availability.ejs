@@ -2,10 +2,11 @@
 
 <div class="availability">
   <h1><%= title %></h1>
-  <p>Recherchez un créneau d’une heure dans les bâtiments B et D.</p>
-  <% if (role === 'etudiant') { %>
-    <p class="availability-note" id="availability-rule">Les étudiants peuvent réserver de <strong>17 h à 2 h le lendemain</strong>. Pour un créneau après minuit, sélectionnez la date de début du créneau.</p>
-  <% } %>
+  <p>Choisissez un bâtiment, la date de début et un créneau pour voir les salles libres.</p>
+  <p class="availability-note" id="availability-rule">
+    <% if (role === 'etudiant') { %>Les étudiants réservent sur les créneaux de soirée, à partir de <strong>17:30</strong>. <% } %>
+    Pour un créneau qui se termine après minuit, choisissez la date à laquelle il commence.
+  </p>
 
   <form class="availability-form" method="get" action="/availability">
     <div>
@@ -17,30 +18,25 @@
       </select>
     </div>
     <div>
-      <label for="availability-date">Date</label>
+      <label for="availability-date">Date de début</label>
       <input id="availability-date" name="date" type="date" min="<%= today %>" value="<%= date || today %>" required>
     </div>
-    <div>
-      <label for="availability-slot">Heure de début</label>
-      <input id="availability-slot" name="slot" type="time" value="<%= slot || (role === 'etudiant' ? '17:00' : '') %>" <% if (role === 'etudiant') { %>aria-describedby="availability-rule"<% } %> required>
-    </div>
+    <%- include('../partials/booking-slot-field', { id: 'availability-slot', hintId: 'availability-rule', selectedSlot: slot, slotGroups }) %>
     <button type="submit">Rechercher</button>
   </form>
 
   <% if (error) { %>
     <p class="availability-note availability-error" role="alert"><%= error %></p>
-  <% } else if (!searched) { %>
-    <p>Les cours et les examens bloquent les réservations. Seuls les créneaux confirmés libres sont affichés.</p>
-  <% } else { %>
+  <% } else if (searched) { %>
     <section class="availability-results" aria-labelledby="availability-results-title" data-availability-live>
-      <h2 id="availability-results-title">Salles confirmées libres</h2>
+      <h2 id="availability-results-title">Salles libres</h2>
       <p class="availability-summary" aria-live="polite" data-availability-summary>Bâtiment <%= building %> · <%= dateLabel %> · <%= slotLabel %> · <%= rooms.length %> <%= rooms.length === 1 ? 'salle' : 'salles' %></p>
       <p class="availability-live-status" role="status" data-availability-status></p>
       <div data-availability-list>
         <% if (!hasCataloguedRooms) { %>
           <p class="availability-note">Les salles du bâtiment <%= building %> restent à recenser. Consultez les créneaux du bâtiment B.</p>
         <% } else if (!rooms.length) { %>
-          <p class="availability-note">Aucune salle confirmée libre pour ce créneau. Essayez un autre horaire ou consultez l’emploi du temps de l’établissement.</p>
+          <p class="availability-note">Aucune salle libre pour ce créneau. Essayez un autre horaire.</p>
         <% } else { %>
           <ul class="availability-rooms" role="list">
             <% for (const room of rooms) { %>
