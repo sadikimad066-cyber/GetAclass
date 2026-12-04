@@ -1,4 +1,45 @@
-<%- include('../partials/header') %>
-<h1><%= title %></h1>
-<p class="soon">Coming soon</p>
+<%- include('../partials/header', { pageStyles }) %>
+
+<div class="availability profile">
+  <h1><%= title %></h1>
+  <p>Les informations de votre compte GetAclass.</p>
+
+  <section class="profile-card" aria-labelledby="profile-name">
+    <div class="profile-avatar" aria-hidden="true"><%= profile.initials %></div>
+    <div>
+      <h2 id="profile-name"><%= profile.name %></h2>
+      <dl class="profile-details">
+        <dt>Adresse e-mail</dt>
+        <dd><%= profile.email %></dd>
+        <dt>Rôle</dt>
+        <dd><span class="profile-role"><%= profile.role %></span></dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="availability-results" aria-labelledby="profile-reservations-title">
+    <h2 id="profile-reservations-title">Mes prochaines réservations</h2>
+    <p class="availability-summary"><%= upcomingCount %> <%= upcomingCount === 1 ? 'réservation à venir' : 'réservations à venir' %></p>
+    <% if (!upcoming.length) { %>
+      <p class="availability-note">Vous n’avez aucune réservation à venir. <a href="/availability">Trouver une salle libre</a>.</p>
+    <% } else { %>
+      <ul class="availability-rooms" role="list">
+        <% for (const reservation of upcoming) { %>
+          <li class="availability-room">
+            <h3><%= reservation.room %></h3>
+            <p>
+              Bâtiment <%= reservation.building %> · Étage <%= reservation.floor %><br>
+              <%= reservation.date %> · <%= reservation.slot %>
+              <% if (reservation.inProgress) { %><br><strong>En cours</strong><% } %>
+            </p>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <p><a href="/my-reservations">Voir toutes mes réservations</a></p>
+  </section>
+
+  <p><a href="/logout">Se déconnecter</a></p>
+</div>
+
 <%- include('../partials/footer') %>

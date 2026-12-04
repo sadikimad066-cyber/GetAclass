@@ -153,3 +153,12 @@
 
 .reservation-cancel { background: white; color: #ad3d32; border-color: #ad3d32; cursor: pointer; }
 .reservation-cancel:hover { background: #fbebe8; }
+
+/* Profile page */
+.profile-card { display: flex; gap: 1.25rem; align-items: center; margin-block: 1.75rem; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--availability-line); border-radius: .55rem; background: white; }
+.profile-card h2 { margin: 0 0 .75rem; }
+.profile-avatar { flex: none; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--availability-blue); color: white; font: 700 1.5rem/1 system-ui, sans-serif; }
+.profile-details { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; margin: 0; }
+.profile-details dt { font-weight: 700; }
+.profile-details dd { margin: 0; color: var(--availability-muted); }
+.profile-role { display: inline-block; padding: .1rem .6rem; border-radius: 999px; background: #e6eef5; color: var(--availability-blue); font-weight: 700; }

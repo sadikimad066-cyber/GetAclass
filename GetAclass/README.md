@@ -28,7 +28,7 @@ Open http://localhost:3000/login
 
 | Role | Email | Password |
 |---|---|---|
-| Étudiant | etudiant@getaclass.test | Etudiant#2026 |
+| Étudiant | etudiant@getaclass.test | Etudiant#2fbd1b |
 | Enseignant | enseignant@getaclass.test | Enseignant#2026 |
 
 ## Emploi du temps des salles

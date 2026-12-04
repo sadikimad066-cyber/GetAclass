@@ -11,8 +11,8 @@ const users = [
     name: 'Étudiant Test',
     email: 'etudiant@getaclass.test',
     role: 'etudiant',
-    salt: '4f2c4a0f0e56a425951db422d960ad7f',
-    passwordHash: '2294fb20c2f877c195468e89283a0246682308a71948a64b7273600640d4908ab80d47807fe5decf795083a0f22a436f18feb2c397a51a81289be9458afbd0e3',
+    salt: '69a8d1fb4313a815897feace71101586',
+    passwordHash: '6f01f60f6983c49d7423ef2be7cfbbf8ea1d7ffa7330b2885651c1a435193b695e747bd5382f0d90418abce397af12cd4b21821feb02a014abe57bfe147e2169',
   },
   {
     id: 2,
@@ -28,6 +28,10 @@ class User {
   static findByEmail(email) {
     const wanted = String(email || '').trim().toLowerCase();
     return users.find((u) => u.email === wanted) || null;
+  }
+
+  static findById(id) {
+    return users.find((u) => u.id === id) || null;
   }
 
   static checkPassword(user, password) {
